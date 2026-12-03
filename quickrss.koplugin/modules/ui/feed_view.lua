@@ -888,6 +888,7 @@ function QuickRSSUI:_populateItems()
                         article       = article,
                         articles      = articles,
                         article_index = i,
+                        close_all     = function() self:onClose() end,
                         on_close      = function()
                             Cache.saveArticles(self.articles)
                             if self.filter_unread then

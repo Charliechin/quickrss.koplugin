@@ -18,5 +18,6 @@ return {
     SEARCH    = "\u{f002}",  -- 🔍 magnifying glass
     QRCODE    = "\u{f029}",  -- ▣  QR code
     CHECK     = "\u{f00c}",  -- ✓  check mark
+    WEB       = "\u{f0ac}",  -- 🌐 globe (open in browser)
     SAVE      = "\u{f02e}",  -- 🔖 bookmark
 }
