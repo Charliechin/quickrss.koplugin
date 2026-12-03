@@ -54,6 +54,40 @@ A fast, standalone and easy to use RSS reader plugin for [KOReader](https://gith
 - Feeds are stored as a .opml file
 - Can be edited from a computer (`koreader/quickrss/feeds.opml`) or directly from the UI (**≡** → **Feeds**)
 
+## Changes in this fork
+
+Everything in the upstream README still applies. This fork adds the following on top of upstream `main`.
+
+### Mark page read
+
+A **✓ Mark page read** button sits in the feed list footer, between the filter button and the page arrows. One tap marks every article on the current page as read and saves it, under any filter (all feeds, a single feed, unread, saved). It is grayed out when nothing on the page is unread, and shows only the ✓ icon when the label would not fit (for example with a long filter name). Under **Show Unread Only** the marked rows drop out and you stay on the same page number. Upstream PR: [#18](https://github.com/qewer33/quickrss.koplugin/pull/18).
+
+| Unread articles on the page | Page fully read | Icon only (long filter label) |
+| --- | --- | --- |
+| <img src="https://raw.githubusercontent.com/Charliechin/quickrss.koplugin/pr-assets/mark-read-enabled.png" width="220"> | <img src="https://raw.githubusercontent.com/Charliechin/quickrss.koplugin/pr-assets/mark-read-disabled.png" width="220"> | <img src="https://raw.githubusercontent.com/Charliechin/quickrss.koplugin/pr-assets/mark-read-unread-filter.png" width="220"> |
+
+### Text alignment
+
+**Reader settings** (the gear in an open article) has a new **Text alignment** row that switches between **Justified** (the default, as upstream) and **Left**. It applies to the title, the meta line and the body, re-renders the open article straight away, and is remembered. Images stay centred. Upstream PR: [#19](https://github.com/qewer33/quickrss.koplugin/pull/19).
+
+### Open in Web Browser
+
+Tapping a link in an article offers **Copy Link** and **Show QR Code**. If [webbrowser.koplugin](https://github.com/omer-faruq/webbrowser.koplugin) is installed and enabled, a third **Open in Web Browser** button opens the link with it. Without that plugin the menu is unchanged.
+
+When the Web Browser plugin renders pages as a KOReader document (its `cre` or `mupdf` render mode), QuickRSS closes the article and the feed list first (read state is saved), so the page is not hidden underneath. Reopen QuickRSS from the menu afterwards. In its `markdown` mode the page opens on top and the article stays open. Not proposed upstream yet.
+
+### Fix: crash on unsupported thumbnails
+
+Upstream could crash KOReader with `Image file type not supported` while paging the feed list, when a thumbnail was saved with an extension KOReader cannot draw (`.avif`, `.php`, `.js`, `.html`, ...). The card is now text-only when its image cannot be read, and downloads are named after their real type (read from the file's first bytes); non-images are discarded. Upstream issue [#22](https://github.com/qewer33/quickrss.koplugin/issues/22), PR [#23](https://github.com/qewer33/quickrss.koplugin/pull/23).
+
+### Tested on
+
+Kobo Libra Colour, KOReader v2026.07. Not tested on other devices.
+
+### Keeping up with upstream
+
+`main` in this fork mirrors upstream. Changes live on `combined`; to update, merge upstream `main` into it. If a PR above is merged upstream, that part of this section can be dropped.
+
 ## Installation
 
 1. Copy the `quickrss.koplugin/` directory into your KOReader plugins folder:
