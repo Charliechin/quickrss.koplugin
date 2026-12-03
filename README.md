@@ -2,11 +2,12 @@
 
 A fast, standalone and easy to use RSS reader plugin for [KOReader](https://github.com/koreader/koreader). Browse and read articles from your favourite feeds without leaving your e-reader.
 
-> **This is a fork** of [qewer33/quickrss.koplugin](https://github.com/qewer33/quickrss.koplugin) with three extra features, each also proposed upstream:
+> **This is a fork** of [qewer33/quickrss.koplugin](https://github.com/qewer33/quickrss.koplugin) with extra features and a fix, each also proposed upstream:
 >
 > - **Mark page read** button in the feed list footer, grayed out when the page has no unread articles ([#18](https://github.com/qewer33/quickrss.koplugin/pull/18))
 > - **Text alignment** setting (Justified or Left) in the reader settings ([#19](https://github.com/qewer33/quickrss.koplugin/pull/19))
 > - **Open in Web Browser** in the link menu, shown only when [webbrowser.koplugin](https://github.com/omer-faruq/webbrowser.koplugin) is installed
+> - **Crash fix** for thumbnails with unsupported image types ([#23](https://github.com/qewer33/quickrss.koplugin/pull/23))
 
 
 ## Features
