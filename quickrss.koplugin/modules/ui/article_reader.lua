@@ -93,6 +93,18 @@ local function stripLeadingTitle(html, title)
     return result
 end
 
+-- The Web Browser plugin instance, or nil when it is not installed/enabled
+-- or is too old to expose openDirectUrl().
+local function getWebBrowser()
+    local ok, PluginLoader = pcall(require, "pluginloader")
+    if not ok then return nil end
+    local browser = PluginLoader:getPluginInstance("webbrowser")
+    if browser and type(browser.openDirectUrl) == "function" then
+        return browser
+    end
+    return nil
+end
+
 -- ── CSS ───────────────────────────────────────────────────────────────────────
 -- MuPDF does not DPI-scale CSS pt values, so we must scale font-size ourselves
 -- via Screen:scaleBySize() to match KOReader's native font sizing.
@@ -139,6 +151,7 @@ local ArticleReader = InputContainer:extend{
     articles      = nil,   -- optional: full list for prev/next navigation
     article_index = 0,     -- position of `article` within `articles`
     on_close      = nil,   -- callback when user exits the reader (not on navigate)
+    close_all     = nil,   -- optional: closes the feed list too (used before opening an external document view)
 }
 
 function ArticleReader:init()
@@ -459,28 +472,54 @@ end
 
 function ArticleReader:_showLinkMenu(url)
     local dialog
+    local buttons = {
+        {{ text = Icons.COPY .. "  " .. _("Copy Link"), callback = function()
+            UIManager:close(dialog)
+            Device.input.setClipboardText(url)
+            UIManager:show(Notification:new{
+                text = _("Link copied to clipboard"),
+            })
+        end }},
+        {{ text = Icons.INFO .. "  " .. _("Show QR Code"), callback = function()
+            UIManager:close(dialog)
+            UIManager:show(QRMessage:new{
+                text   = url,
+                width  = Screen:getWidth(),
+                height = Screen:getHeight(),
+            })
+        end }},
+    }
+    -- Optional third action: only offered when the Web Browser plugin
+    -- (omer-faruq/webbrowser.koplugin) is installed and enabled.
+    local browser = getWebBrowser()
+    if browser then
+        table.insert(buttons, {{ text = Icons.WEB .. "  " .. _("Open in Web Browser"), callback = function()
+            UIManager:close(dialog)
+            self:_openInWebBrowser(browser, url)
+        end }})
+    end
     dialog = ButtonDialog:new{
         title = url,
         title_face = Font:getFace("cfont", 14),
-        buttons = {
-            {{ text = Icons.COPY .. "  " .. _("Copy Link"), callback = function()
-                UIManager:close(dialog)
-                Device.input.setClipboardText(url)
-                UIManager:show(Notification:new{
-                    text = _("Link copied to clipboard"),
-                })
-            end }},
-            {{ text = Icons.INFO .. "  " .. _("Show QR Code"), callback = function()
-                UIManager:close(dialog)
-                UIManager:show(QRMessage:new{
-                    text   = url,
-                    width  = Screen:getWidth(),
-                    height = Screen:getHeight(),
-                })
-            end }},
-        },
+        buttons = buttons,
     }
     UIManager:show(dialog)
+end
+
+function ArticleReader:_openInWebBrowser(browser, url)
+    -- In CRE/MuPDF render mode Web Browser opens the page as a KOReader
+    -- document, which would end up underneath our full-screen views, so close
+    -- them first (on_close saves the read state).  Markdown mode shows its own
+    -- viewer on top, so the article stays open underneath.
+    local replaces_view = (type(browser.isMuPDFRender) == "function" and browser:isMuPDFRender())
+        or (type(browser.isCreRender) == "function" and browser:isCreRender())
+    if replaces_view then
+        self:onClose()
+        if self.close_all then self.close_all() end
+    end
+    UIManager:nextTick(function()
+        browser:openDirectUrl(url)
+    end)
 end
 
 function ArticleReader:_showTextMenu(text)
@@ -588,6 +627,7 @@ function ArticleReader:_navigateTo(new_idx)
         articles      = self.articles,
         article_index = new_idx,
         on_close      = self.on_close,  -- pass through
+        close_all     = self.close_all,
     })
 end
 
